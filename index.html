@@ -965,56 +965,60 @@ h2.section-title{
     });
   });
 
-  <!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"><title>Form Test</title>
-<style>
-  body{font-family:sans-serif;background:#0b0e14;color:#e8edf5;padding:40px}
-  .form{background:#11151f;border:1px solid #232a3a;border-radius:18px;padding:32px;max-width:480px;margin:auto}
-  .field{margin-bottom:20px}
-  label{display:block;font-size:.85rem;font-weight:600;margin-bottom:8px;color:#8b96ab}
-  input,textarea{width:100%;padding:13px 16px;border-radius:12px;background:#0b0e14;color:#e8edf5;border:1px solid #232a3a;font-family:inherit}
-  .btn{width:100%;padding:14px;border-radius:12px;background:#34d399;color:#04120a;font-weight:700;border:0;cursor:pointer}
-  .form-status{margin-top:16px;padding:13px 16px;border-radius:11px;font-size:.88rem;display:none}
-  .form-status.ok{display:block;background:rgba(52,211,153,.15);color:#34d399;border:1px solid rgba(52,211,153,.35)}
-  .form-status.err{display:block;background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.35)}
-</style>
-</head>
-<body>
-<form class="form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
-  <input type="hidden" name="access_key" value="6dd713fe-fcad-4302-a215-4bc9c9119af0" />
-  <div class="field"><label>Name</label><input type="text" id="name" name="name" required></div>
-  <div class="field"><label>Email</label><input type="email" id="email" name="email" required></div>
-  <div class="field"><label>Message</label><textarea id="message" name="message" rows="5" required></textarea></div>
-  <button type="submit" class="btn">Send</button>
-  <div class="form-status" id="formStatus"></div>
-</form>
-<script>
-  const form = document.getElementById('contactForm');
-  const status = document.getElementById('formStatus');
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    status.className = 'form-status';
-    status.textContent = '';
-    const data = Object.fromEntries(new FormData(form));
+ form.addEventListener('submit', async function(e){
+  e.preventDefault();
+  status.className = 'form-status';
+  status.textContent = '';
+
+  // Your existing validation logic...
+  if (!validate()){
+    status.className = 'form-status err';
+    status.textContent = 'Please fix the highlighted fields and try again.';
+    return;
+  }
+
+  // Loading state
+  submitBtn.disabled = true;
+  btnLabel.textContent = 'Sending…';
+  btnIcon.style.display = 'none';
+  btnSpinner.style.display = '';
+
+  // Convert form data to a JSON object
+  const formData = new FormData(form);
+  const object = Object.fromEntries(formData);
+  const json = JSON.stringify(object);
+
+  try {
     const res = await fetch(form.action, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: json
     });
+
     const result = await res.json();
+
     if (res.ok && result.success) {
       status.className = 'form-status ok';
-      status.textContent = '✓ Sent!';
+      status.textContent = '✓ Thanks! Your message was sent. I\'ll reply within 24–48 hours.';
       form.reset();
     } else {
+      // Show error message from Web3Forms if available
       status.className = 'form-status err';
-      status.textContent = result.message || 'Failed';
+      status.textContent = result.message || 'Something went wrong. Please try again.';
     }
-  });
-</script>
-</body>
-</html>
+  } catch (err) {
+    status.className = 'form-status err';
+    status.textContent = 'Network error. Please check your connection and try again.';
+  } finally {
+    submitBtn.disabled = false;
+    btnLabel.textContent = 'Send message';
+    btnIcon.style.display = '';
+    btnSpinner.style.display = 'none';
+  }
+});
 
       
   /* ---------- Smooth scroll offset for fixed header ---------- */
