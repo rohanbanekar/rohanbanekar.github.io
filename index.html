@@ -729,32 +729,18 @@ h2.section-title{
         </div>
       </div>
 
-      <form class="form reveal" id="contactForm" novalidate>
-        <div class="field" data-field="name">
-          <label for="name">Your name</label>
-          <input type="text" id="name" name="name" placeholder="e.g. Alex Johnson" required autocomplete="name" />
-          <div class="error">Please enter your name.</div>
-        </div>
-        <div class="field" data-field="email">
-          <label for="email">Email address</label>
-          <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" />
-          <div class="error">Please enter a valid email address.</div>
-        </div>
-        <div class="field" data-field="message">
-          <label for="message">Message</label>
-          <textarea id="message" name="message" rows="5" placeholder="What's on your mind?" required></textarea>
-          <div class="error">Please write a short message (at least 10 characters).</div>
-        </div>
-        <button type="submit" class="btn btn-primary">
-          Send message
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-        </button>
-        <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
-      </form>
-    </div>
-  </div>
-</section>
-</main>
+      <form class="form reveal" id="contactForm" novalidate
+      action="https://api.web3forms.com/submit"
+      method="POST">
+
+  <!-- REQUIRED: Your Access Key from the email -->
+  <input type="hidden" name="access_key" value="6dd713fe-fcad-4302-a215-4bc9c9119af0" />
+
+  <!-- Optional: Customize the subject line in your inbox -->
+  <input type="hidden" name="subject" value="New message from RohanBanekar.com" />
+  
+  <!-- Optional: Set the sender name you see in your inbox -->
+  <input type="hidden" name="from_name" value="Rohan Banekar Website" />
 
 <!-- ============ FOOTER ============ -->
 <footer class="footer">
