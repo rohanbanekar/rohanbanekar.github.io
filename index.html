@@ -965,33 +965,60 @@ h2.section-title{
     });
   });
 
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    status.className = 'form-status';
-    status.textContent = '';
+  form.addEventListener('submit', async function(e){
+  e.preventDefault();
+  status.className = 'form-status';
+  status.textContent = '';
 
-    if (!validate()){
-      status.className = 'form-status err';
-      status.textContent = 'Please fix the highlighted fields and try again.';
-      return;
-    }
+  // Your existing validation logic...
+  if (!validate()){
+    status.className = 'form-status err';
+    status.textContent = 'Please fix the highlighted fields and try again.';
+    return;
+  }
 
-    // Simulated secure submission (no backend in this static build).
-    // In production, POST to your endpoint with CSRF protection, e.g.:
-    // fetch('/api/contact', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) })
-    var submitBtn = form.querySelector('button[type="submit"]');
-    var original = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = 'Sending…';
+  // Loading state
+  submitBtn.disabled = true;
+  btnLabel.textContent = 'Sending…';
+  btnIcon.style.display = 'none';
+  btnSpinner.style.display = '';
 
-    setTimeout(function(){
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = original;
+  // Convert form data to a JSON object
+  const formData = new FormData(form);
+  const object = Object.fromEntries(formData);
+  const json = JSON.stringify(object);
+
+  try {
+    const res = await fetch(form.action, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: json
+    });
+
+    const result = await res.json();
+
+    if (res.ok && result.success) {
       status.className = 'form-status ok';
-      status.textContent = '✓ Thanks! Your message is ready — I\'ll reply within 24–48 hours.';
+      status.textContent = '✓ Thanks! Your message was sent. I\'ll reply within 24–48 hours.';
       form.reset();
-    }, 900);
-  });
+    } else {
+      // Show error message from Web3Forms if available
+      status.className = 'form-status err';
+      status.textContent = result.message || 'Something went wrong. Please try again.';
+    }
+  } catch (err) {
+    status.className = 'form-status err';
+    status.textContent = 'Network error. Please check your connection and try again.';
+  } finally {
+    submitBtn.disabled = false;
+    btnLabel.textContent = 'Send message';
+    btnIcon.style.display = '';
+    btnSpinner.style.display = 'none';
+  }
+});
 
   /* ---------- Smooth scroll offset for fixed header ---------- */
   document.querySelectorAll('a[href^="#"]').forEach(function(a){
